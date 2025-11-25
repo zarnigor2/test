@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="f.ico">
+    <title>Mebel</title>
+    <style>
+        body {
+            background-color: #20233edd;
+            color: aliceblue;
+            font-family: Arial, sans-serif;
+        }
+
+        #amountInput,
+        #addButton,
+        #removeButton {
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        #amountInput {
+            width: 200px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 5px;
+        }
+
+        #addButton,
+        #removeButton {
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #totalSum {
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Мебель и Суммы</h1>
+
+    <!-- Форма для добавления товара -->
+    <form id="form">
+        <label for="name">Товар</label>
+        <input type="text" id="name" placeholder="Название товара" required><br><br>
+
+        <label for="narx">Оценка товара</label>
+        <input type="text" id="narx" placeholder="Введите оценку товара" required><br><br>
+
+        <label for="mahsulot">Количество</label>
+        <input type="text" id="mahsulot" placeholder="Введите количество" required><br><br>
+
+        <button id="saveBtn" type="submit">Сохранить</button>
+    </form>
+
+    <!-- Таблица для отображения добавленных товаров -->
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Количество</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <!-- Функционал суммы -->
+    <h1>Прибавление суммы</h1>
+    <input type="number" id="amountInput" placeholder="Введите сумму" required />
+    <button id="addButton" onclick="addAmount()">Добавить</button>
+    <button id="removeButton" onclick="removeAmount()">Удалить</button>
+    <p>Общая сумма: <span id="totalSum">0</span></p>
+
+    <script>
+        const form = document.getElementById("form");
+        const studentTable = document.querySelector('#studentTable tbody');
+        let submit = JSON.parse(localStorage.getItem('submit')) || [];
+        let totalSum = parseFloat(localStorage.getItem('totalSum')) || 0;
+
+        // Инициализация: загрузка сохраненных данных из localStorage
+        function init() {
+            studentTable.innerHTML = ''; // Очищаем таблицу перед заполнением
+            submit.forEach(item => {
+                addStudentToTable(item);
+            });
+            updateTotalSum();
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const price = document.getElementById("narx").value;
+            const quantity = document.getElementById("mahsulot").value;
+
+            // Проверка, что все значения определены
+            if (name && price && quantity) {
+                const storage = {
+                    tovar: name,
+                    price: price,
+                    quantity: quantity,
+                    totalSum: totalSum // Сохраняем текущую общую сумму
+                }; 
+
+                addStudentToTable(storage);
+                submit.push(storage);
+                saveSubmitToLocalStorage();
+
+                // Сбрасываем сумму после сохранения
+                totalSum = 0;
+                updateTotalSum();
+                form.reset();
+            } else {
+                alert("Заполните все поля!");
+            }
+        });
+
+        function saveSubmitToLocalStorage() {
+            localStorage.setItem('submit', JSON.stringify(submit));
+            localStorage.setItem('totalSum', totalSum); // сохраняем сумму отдельно
+        }
+
+        function addStudentToTable(storage) {
+            const row = document.createElement('tr');
+            const nameCell = document.createElement('td');
+            const priceCell = document.createElement('td');
+            const quantityCell = document.createElement('td');
+
+            nameCell.textContent = storage.tovar;
+            priceCell.textContent = storage.price;
+            quantityCell.textContent = storage.quantity;
+
+            row.appendChild(nameCell);
+            row.appendChild(priceCell);
+            row.appendChild(quantityCell);
+            studentTable.appendChild(row);
+        }
+
+        // Логика работы с суммами
+        function updateTotalSum() {
+            document.getElementById('totalSum').textContent = totalSum.toFixed(2);
+        }
+
+        function addAmount() {
+            const inputValue = parseFloat(document.getElementById('amountInput').value);
+            if (!isNaN(inputValue)) {
+                totalSum += inputValue;
+                localStorage.setItem('totalSum', totalSum);
+                updateTotalSum();
+                document.getElementById('amountInput').value = '';
+            }
+        }
+
+        function removeAmount() {
+            const inputValue = parseFloat(document.getElementById('amountInput').value);
+            if (!isNaN(inputValue)) {
+                totalSum -= inputValue;
+                totalSum = Math.max(totalSum, 0);
+                localStorage.setItem('totalSum', totalSum);
+                updateTotalSum();
+                document.getElementById('amountInput').value = '';
+            }
+        }
+
+        init(); // Запуск инициализации данных при загрузке страницы
+    </script>
+</body>
+
+</html>

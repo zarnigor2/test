@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сумма с сохранением</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('https://picsum.photos/1920/1080'); /* Случайное изображение с Picsum */
+            background-size: cover;
+            background-position: center;
+            color: white;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #amountInput, #addButton, #removeButton {
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        #amountInput {
+            width: 200px;
+            background-color: rgba(255, 255, 255, 0.8); /* Полупрозрачный фон для инпута */
+            border: none;
+            border-radius: 5px;
+        }
+
+        #addButton, #removeButton {
+            background-color: #ff6347; /* Красная кнопка */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #totalSum {
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Прибавление суммы</h1>
+    <input type="number" id="amountInput" placeholder="Введите сумму" />
+    <button id="addButton" onclick="addAmount()">Добавить</button>
+    <button id="removeButton" onclick="removeAmount()">Удалить</button>
+    <p>Общая сумма: <span id="totalSum">0</span></p>
+
+    <script>
+        // Функция для обновления отображаемой суммы
+        function updateTotalSum() {
+            const savedSum = localStorage.getItem('totalSum');
+            document.getElementById('totalSum').textContent = savedSum || 0;
+        }
+
+        // Инициализация переменной с сохраненной суммой
+        let totalSum = parseFloat(localStorage.getItem('totalSum')) || 0;
+        updateTotalSum();
+
+        // Функция для добавления суммы и обновления localStorage
+        function addAmount() {
+            const inputValue = parseFloat(document.getElementById('amountInput').value);
+            if (!isNaN(inputValue)) {
+                totalSum += inputValue;
+                localStorage.setItem('totalSum', totalSum); // Сохранение суммы в localStorage
+                updateTotalSum(); // Обновление отображаемой суммы
+                document.getElementById('amountInput').value = ''; // Очистка инпута
+            }
+        }
+
+        // Функция для удаления суммы из totalSum
+        function removeAmount() {
+            const inputValue = parseFloat(document.getElementById('amountInput').value);
+            if (!isNaN(inputValue)) {
+                totalSum -= inputValue;
+                totalSum = Math.max(totalSum, 0); // Не допускаем отрицательную сумму
+                localStorage.setItem('totalSum', totalSum); // Сохранение обновленной суммы в localStorage
+                updateTotalSum(); // Обновление отображаемой суммы
+                document.getElementById('amountInput').value = ''; // Очистка инпута
+            }
+        }
+    </script>
+
+</body>
+</html>

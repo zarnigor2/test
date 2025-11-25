@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="shortcut icon" href="f.ico" type="image/x-icon">
+    <title>Mebel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ff9a3c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff9a3c, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8e0f6;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #ff9a3c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #b8e0f6;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff9a3c;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #ff9a3c, #ff6b6b);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 154, 60, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 176, 155, 0.4);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        thead {
+            background: linear-gradient(to right, #ff9a3c, #ff6b6b);
+        }
+
+        th {
+            font-weight: 600;
+            color: white;
+        }
+
+        tbody tr {
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .total-card {
+            background: linear-gradient(135deg, #ff9a3c, #ff6b6b);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(255, 154, 60, 0.4);
+            margin-top: 30px;
+        }
+
+        .total-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .currency {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ff9a3c;
+            margin-left: 5px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(to right, #ff9a3c, #ff6b6b);
+            box-shadow: 0 5px 15px rgba(255, 154, 60, 0.4);
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #b8e0f6;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-1 {
+            color: #ff9a3c;
+        }
+
+        .stat-2 {
+            color: #4cd964;
+        }
+
+        .stat-3 {
+            color: #5ac8fa;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation" id="backgroundAnimation"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-couch"></i>
+                <span>Mebel UZ</span>
+            </div>
+            <h1>Мебель и Суммы</h1>
+            <p class="subtitle">Управление мебелью с ценами в узбекских сумах</p>
+        </header>
+        
+        <div class="nav">
+            <button class="nav-btn active" onclick="showPage('home')">
+                <i class="fas fa-home"></i>
+                Главная
+            </button>
+            <button class="nav-btn" onclick="showPage('furniture')">
+                <i class="fas fa-list"></i>
+                Управление мебелью
+            </button>
+        </div>
+        
+        
+        <div id="home" class="page active">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-info-circle"></i>
+                    О приложении
+                </h2>
+                <p>Добро пожаловать в Mebel UZ - современное веб-приложение для учета мебели с ценами в узбекских сумах.</p>
+                <p>С помощью этого приложения вы можете:</p>
+                <ul style="margin: 15px 0; padding-left: 20px;">
+                    <li>Добавлять новые предметы мебели с указанием цены в сумах</li>
+                    <li>Просматривать полный список мебели</li>
+                    <li>Редактировать информацию о предметах мебели</li>
+                    <li>Удалять ненужные позиции</li>
+                    <li>Автоматически рассчитывать общую стоимость в сумах</li>
+                </ul>
+                <p>Все данные сохраняются в вашем браузере, поэтому вы не потеряете информацию при закрытии страницы.</p>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-rocket"></i>
+                    Быстрый старт
+                </h2>
+                <p>Чтобы начать работу, перейдите на вкладку "Управление мебелью" и добавьте свой первый предмет мебели.</p>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="showPage('furniture')">
+                        <i class="fas fa-arrow-right"></i>
+                        Перейти к управлению
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Статистика
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-couch fa-2x"></i>
+                        <div class="stat-value stat-1" id="stats-count">0</div>
+                        <div>Предметов мебели</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-wallet fa-2x"></i>
+                        <div class="stat-value stat-2" id="stats-total">0</div>
+                        <div>Общая стоимость</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-calculator fa-2x"></i>
+                        <div class="stat-value stat-3" id="stats-avg">0</div>
+                        <div>Средняя цена</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div id="furniture" class="page">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-plus-circle"></i>
+                    Добавить новый товар
+                </h2>
+                <form id="form">
+                    <div class="form-group">
+                        <label for="name">Название товара</label>
+                        <input type="text" id="name" placeholder="Например: Диван угловой" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="narx">Цена (в узбекских сумах)</label>
+                        <input type="number" id="narx" placeholder="Например: 2500000" min="1" required>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="addItem()">
+                        <i class="fas fa-plus"></i>
+                        Добавить товар
+                    </button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-edit"></i>
+                    Редактировать товар по ID
+                </h2>
+                <div class="form-group">
+                    <label for="editId">ID товара для изменения</label>
+                    <input type="number" id="editId" placeholder="Введите ID товара">
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="editByIdFromInput()">
+                    <i class="fas fa-edit"></i>
+                    Найти и изменить товар
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-list"></i>
+                    Список товаров
+                </h2>
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Товар</th>
+                            <th>Цена (сум)</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state">
+                    <i class="fas fa-box-open"></i>
+                    <h3>Нет добавленных товаров</h3>
+                    <p>Добавьте первый товар, используя форму выше</p>
+                </div>
+            </div>
+            
+            <div class="total-card">
+                <h3>Общая стоимость мебели</h3>
+                <div class="total-amount"><span id="totalSum">0</span> <span class="currency">сум</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+       
+        function createBackgroundAnimation() {
+            const backgroundContainer = document.getElementById('backgroundAnimation');
+            const elementCount = 25;
+            
+            for (let i = 0; i < elementCount; i++) {
+                const element = document.createElement('div');
+                element.classList.add('floating-element');
+                
+                const size = Math.random() * 100 + 50;
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                
+                element.style.left = `${Math.random() * 100}%`;
+                element.style.top = `${Math.random() * 100 + 100}%`;
+                
+                const animationDuration = Math.random() * 30 + 20;
+                element.style.animationDuration = `${animationDuration}s`;
+                element.style.animationDelay = `${Math.random() * 5}s`;
+                
+                backgroundContainer.appendChild(element);
+            }
+        }
+        
+       
+        function formatNumber(num) {
+            return new Intl.NumberFormat('ru-RU').format(num);
+        }
+        
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.textContent.includes(pageId === 'home' ? 'Главная' : 'Управление')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            if (pageId === 'home') {
+                updateStats();
+            }
+        }
+        
+
+        function updateStats() {
+            const count = submit.length;
+            const total = totalSum;
+            const avg = count > 0 ? total / count : 0;
+            
+            document.getElementById('stats-count').textContent = count;
+            document.getElementById('stats-total').textContent = formatNumber(total.toFixed(0));
+            document.getElementById('stats-avg').textContent = formatNumber(avg.toFixed(0));
+        }
+        
+        // Основная логика приложения
+        const studentTable = document.querySelector('#studentTable tbody');
+        const emptyState = document.getElementById('emptyState');
+        let submit = JSON.parse(localStorage.getItem('submit')) || [];
+        let currentId = parseInt(localStorage.getItem('currentId')) || 1;
+        let totalSum = parseFloat(localStorage.getItem('totalSum')) || 0;
+
+        function updateTotalSum() {
+            document.getElementById('totalSum').innerText = formatNumber(totalSum.toFixed(0));
+            updateStats();
+        }
+
+        function toggleEmptyState() {
+            if (submit.length === 0) {
+                emptyState.style.display = 'block';
+                document.querySelector('table').style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                document.querySelector('table').style.display = 'table';
+            }
+        }
+
+        function addItem() {
+            const name = document.getElementById("name").value;
+            const price = parseFloat(document.getElementById("narx").value);
+
+            if (!name || isNaN(price) || price <= 0) {
+                Swal.fire('Ошибка', 'Введите корректные данные для товара!', 'error');
+                return;
+            }
+
+            const newItem = {
+                id: currentId++,
+                tovar: name,
+                price: price.toFixed(0),
+            };
+
+            submit.push(newItem);
+            totalSum += price;
+            addStudentToTable(newItem);
+
+            localStorage.setItem('currentId', currentId);
+            localStorage.setItem('totalSum', totalSum.toFixed(0));
+            localStorage.setItem('submit', JSON.stringify(submit));
+            updateTotalSum();
+            toggleEmptyState();
+
+            document.getElementById("name").value = '';
+            document.getElementById("narx").value = '';
+            Swal.fire('Успех', 'Товар добавлен!', 'success');
+        }
+
+        function addStudentToTable(item) {
+            const row = document.createElement('tr');
+            row.id = `row-${item.id}`;
+            row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.tovar}</td>
+                <td>${formatNumber(item.price)} <span class="currency">сум</span></td>
+                <td class="actions">
+                    <button class="btn btn-secondary btn-sm" onclick="editById(${item.id})">
+                        <i class="fas fa-edit"></i> Изменить
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteById(${item.id})">
+                        <i class="fas fa-trash"></i> Удалить
+                    </button>
+                </td>`;
+            studentTable.appendChild(row);
+        }
+
+        function editById(id) {
+            const item = submit.find(item => item.id === id);
+            Swal.fire({
+                title: 'Изменить товар',
+                html: `
+                    <input type="text" id="newName" class="swal2-input" placeholder="Новое название товара" value="${item.tovar}">
+                    <input type="number" id="newPrice" class="swal2-input" placeholder="Новая цена товара" value="${item.price}">
+                `,
+                confirmButtonText: 'Сохранить',
+                showCancelButton: true,
+                cancelButtonText: 'Отмена',
+                preConfirm: () => {
+                    const newName = document.getElementById('newName').value;
+                    const newPrice = parseFloat(document.getElementById('newPrice').value);
+
+                    if (!newName || isNaN(newPrice) || newPrice <= 0) {
+                        Swal.showValidationMessage('Введите корректные данные для товара!');
+                    } else {
+                        item.tovar = newName;
+                        totalSum += newPrice - parseFloat(item.price);
+                        item.price = newPrice.toFixed(0);
+
+                        localStorage.setItem('totalSum', totalSum.toFixed(0));
+                        localStorage.setItem('submit', JSON.stringify(submit));
+                        updateTotalSum();
+                        updateTable();
+                    }
+                }
+            });
+        }
+
+        function deleteById(id) {
+            Swal.fire({
+                title: 'Вы уверены?',
+                text: "Вы не сможете отменить это действие!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Да, удалить!',
+                cancelButtonText: 'Отмена'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const itemIndex = submit.findIndex(item => item.id === id);
+                    if (itemIndex !== -1) {
+                        const item = submit[itemIndex];
+                        totalSum -= parseFloat(item.price);
+                        submit.splice(itemIndex, 1);
+                        
+                        localStorage.setItem('totalSum', totalSum.toFixed(0));
+                        localStorage.setItem('submit', JSON.stringify(submit));
+                        updateTotalSum();
+                        updateTable();
+                        toggleEmptyState();
+                        
+                        Swal.fire(
+                            'Удалено!',
+                            'Товар был успешно удален.',
+                            'success'
+                        );
+                    }
+                }
+            });
+        }
+
+        function updateTable() {
+            studentTable.innerHTML = '';
+            submit.forEach(item => addStudentToTable(item));
+        }
+
+        function editByIdFromInput() {
+            const id = parseInt(document.getElementById('editId').value);
+            if (isNaN(id)) {
+                Swal.fire('Ошибка', 'Введите корректный ID!', 'error');
+                return;
+            }
+            const item = submit.find(item => item.id === id);
+            if (item) {
+                editById(id);
+            } else {
+                Swal.fire('Ошибка', 'Товар с таким ID не найден!', 'error');
+            }
+            document.getElementById('editId').value = '';
+        }
+
+      
+        window.onload = () => {
+            createBackgroundAnimation();
+            submit.forEach(item => addStudentToTable(item));
+            updateTotalSum();
+            toggleEmptyState();
+            updateStats();
+        };
+    </script>
+</body>
+</html>

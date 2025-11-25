@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="shortcut icon" href="f.ico" type="image/x-icon">
+    <title>Mebel</title>
+    <style>
+        body {
+            background-color: #20233edd;
+            color: aliceblue;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 10px;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        form, .buttons {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        input, button {
+            width: 90%;
+            max-width: 300px;
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #e04e42;
+        }
+        .delete-btn {
+            background-color: #d9534f;
+        }
+        .delete-btn:hover {
+            background-color: #c9302c;
+        }
+        h1 {
+            font-size: 28px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            max-width: 800px;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #181717;
+        }
+        th {
+            background-color: #ff6347;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: rgba(255, 99, 71, 0.1);
+        }
+        td {
+            background-color: #ddd;
+            color: #333;
+        }
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #ff6347;
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 24px;
+            }
+            input, button {
+                width: 100%;
+            }
+            th, td {
+                font-size: 14px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Мебель и Суммы</h1>
+
+        <form id="form">
+            <label for="name">Товар</label>
+            <input type="text" id="name" placeholder="Название товара" required>
+
+            <label for="narx">Цена</label>
+            <input type="text" id="narx" placeholder="Цена" required>
+        </form>
+
+        <div class="buttons">
+            <button 
+            id="addItemBtn" 
+            type="button" 
+            onclick="addItem()">Добавить товар</button>
+        </div>
+
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Товар</th>
+                    <th>Цена</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+        <!-- Поле для изменения товара по ID -->
+        <div class="buttons">
+            <h2>Изменить товар по ID</h2>
+            <input type="number" id="editId" placeholder="Введите ID товара для изменения">
+            <button type="button" onclick="editByIdFromInput()">Изменить товар</button>
+        </div>
+
+        <!-- Показываем сумму всех товаров -->
+        <div class="total">
+            Общая сумма: <span id="totalSum">0</span> сум.
+        </div>
+    </div>
+
+    <script>
+        const studentTable = document.querySelector('#studentTable tbody');
+        let submit = JSON.parse(localStorage.getItem('submit')) || [];
+        let currentId = parseInt(localStorage.getItem('currentId')) || 0;
+        let totalSum = parseFloat(localStorage.getItem('totalSum')) || 0;
+
+        function updateTotalSum() {
+            document.getElementById('totalSum').innerText = totalSum.toFixed(2);
+        }
+
+        function addItem() {
+            const name = document.getElementById("name").value;
+            const price = parseFloat(document.getElementById("narx").value);
+
+            if (!name || isNaN(price) || price <= 0) {
+                Swal.fire('Ошибка', 'Введите корректные данные для товара!', 'error');
+                return;
+            }
+
+            const newItem = {
+                id: currentId++,
+                tovar: name,
+                price: price.toFixed(2),
+            };
+
+            submit.push(newItem);
+            totalSum += price;
+            addStudentToTable(newItem);
+
+            localStorage.setItem('currentId', currentId);
+            localStorage.setItem('totalSum', totalSum.toFixed(2));
+            localStorage.setItem('submit', JSON.stringify(submit));
+            updateTotalSum();
+
+            document.getElementById("name").value = '';
+            document.getElementById("narx").value = '';
+            Swal.fire('Успех', 'Товар добавлен!', 'success');
+        }
+
+        function addStudentToTable(item) {
+            const row = document.createElement('tr');
+            row.id = `row-${item.id}`;
+            row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.tovar}</td>
+                <td>${item.price}</td>
+                <td>
+                    <button onclick="editById(${item.id})">Изменить</button>
+                    <button class="delete-btn" onclick="deleteById(${item.id})">Удалить</button>
+                </td>`;
+            studentTable.appendChild(row);
+        }
+
+        function editById(id) {
+            const item = submit.find(item => item.id === id);
+            Swal.fire({
+                title: 'Изменить товар',
+                html: `
+                    <input type="text" id="newName" class="swal2-input" placeholder="Новое название товара" value="${item.tovar}">
+                    <input type="number" id="newPrice" class="swal2-input" placeholder="Новая цена товара" value="${item.price}">
+                `,
+                confirmButtonText: 'Сохранить',
+                preConfirm: () => {
+                    const newName = document.getElementById('newName').value;
+                    const newPrice = parseFloat(document.getElementById('newPrice').value);
+
+                    if (!newName || isNaN(newPrice) || newPrice <= 0) {
+                        Swal.showValidationMessage('Введите корректные данные для товара!');
+                    } else {
+                        item.tovar = newName;
+                        totalSum += newPrice - parseFloat(item.price);
+                        item.price = newPrice.toFixed(2);
+
+                        localStorage.setItem('totalSum', totalSum.toFixed(2));
+                        localStorage.setItem('submit', JSON.stringify(submit));
+                        updateTotalSum();
+                        updateTable();
+                    }
+                }
+            });
+        }
+
+        function deleteById(id) {
+            Swal.fire({
+                title: 'Вы уверены?',
+                text: "Вы не сможете отменить это действие!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Да, удалить!',
+                cancelButtonText: 'Отмена'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const itemIndex = submit.findIndex(item => item.id === id);
+                    if (itemIndex !== -1) {
+                        const item = submit[itemIndex];
+                        totalSum -= parseFloat(item.price);
+                        submit.splice(itemIndex, 1);
+                        
+                        localStorage.setItem('totalSum', totalSum.toFixed(2));
+                        localStorage.setItem('submit', JSON.stringify(submit));
+                        updateTotalSum();
+                        updateTable();
+                        
+                        Swal.fire(
+                            'Удалено!',
+                            'Товар был успешно удален.',
+                            'success'
+                        );
+                    }
+                }
+            });
+        }
+
+        function updateTable() {
+            studentTable.innerHTML = '';
+            submit.forEach(item => addStudentToTable(item));
+        }
+
+        function editByIdFromInput() {
+            const id = parseInt(document.getElementById('editId').value);
+            if (isNaN(id)) {
+                Swal.fire('Ошибка', 'Введите корректный ID!', 'error');
+                return;
+            }
+            const item = submit.find(item => item.id === id);
+            if (item) {
+                editById(id);
+            } else {
+                Swal.fire('Ошибка', 'Товар с таким ID не найден!', 'error');
+            }
+            document.getElementById('editId').value = '';
+        }
+
+        window.onload = () => {
+            submit.forEach(item => addStudentToTable(item));
+            updateTotalSum();
+        };
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="f.ico">
+    <title>Mebel</title>
+    <style>
+        body{
+            background-color: #20233edd; 
+            color: aliceblue;
+        }   
+    </style>
+</head>
+<body>
+    <form id="form">
+    <label for="name">Tovar nomi</label>
+    <input type="text" id="name" placeholder="Tovar nomi" required><br><br>
+
+    <label for="email">Olingan narx</label>
+    <input type="text" id="narx" placeholder="olingan narx" required><br><br>
+
+    <label for="age">Mahsulot</label>
+    <input type="text" id="mahsulot" placeholder="mahsulot narxi" required><br><br>
+    <button id="saveBtn" type="submit">Сохранить</button>
+     <h1 id="nomi">Tovar nomi:</h1> -->
+<!-- </form>
+<table id="studentTable">
+    <thead>
+        <tr>
+            <th>Tovar nomi</th>
+            <th>Olingan narx</th>
+            <h3 id="nom"></h3>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+ \\
+     <script>
+ const form = document.getElementById("form");
+ const studentTable = document.querySelector('#studentTable tbody');
+ 
+ form.addEventListener('submit',function(event) {
+   event.preventDefault();
+   const storage = {
+    tovar:document.getElementById("name").value,
+    price:document.getElementById("narx").value,
+    price1:document.getElementById("mahsulot").value,
+   }
+   addStudentToTable(storage);
+    saveStudentToLocalStorage(storage);
+    form.reset();
+ }) 
+ function saveStudentToLocalStorage(tovar) {
+    let submit = JSON.parse(localStorage.getItem('submit')) || [];
+    submit.push(tovar);
+    localStorage.setItem('submit', JSON.stringify(submit));
+}
+function addStudentToTable(storage) {
+    const row = document.createElement('tr');
+
+    const nameCell = document.createElement('td');
+    const surnameCell = document.createElement('td');
+    
+    nameCell.textContent = storage.tovar;
+    surnameCell.textContent = storage.price;
+
+    row.appendChild(nameCell);
+    row.appendChild(surnameCell);
+ 
+    studentTable.appendChild(row);
+}
+
+
+
+
+     </script>
+</body>
+</html>  -->
